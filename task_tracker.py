@@ -1,8 +1,5 @@
 import json
-with open("tasks.json", "w") as file:
-    json.dump(tasks, file, indent=4)
 
-print("Tasks saved successfully!")
 try:
     with open("tasks.json", "r") as file:
         saved_tasks = json.load(file)
@@ -12,47 +9,54 @@ try:
     for key, value in saved_tasks.items():
         tasks[int(key)] = value
 
-except FileNotFoundError:
+except (FileNotFoundError, json.JSONDecodeError):
     tasks = {}
 
-tasks = {
-    
-}
-number_of_tasks = int(input("How many tasks you want to add :"))
-#print (f"Number of Tasks: {number_of_tasks}")
+# Add new tasks
+number_of_tasks = int(input("How many tasks do you want to add? "))
 
-for i in range (number_of_tasks) :
-    task = input("Enter Task : ")
+for i in range(number_of_tasks):
+    task = input("Enter task: ")
 
-    tasks[i + 1] = {
-        "name" : task ,
-        "completed" : False
+    if tasks:
+        task_id = max(tasks) + 1
+    else:
+        task_id = 1
+
+    tasks[task_id] = {
+        "name": task,
+        "completed": False
     }
-print(tasks)
 
-for key,values in tasks.items():
-    if values["completed"] == True :
-        print(f"{tasks[key]["name"]} is completed ")
-    else :
-        print(f" {tasks[key]["name"]} is pending")
+# Display tasks
+print("\n--- YOUR TASKS ---")
 
+for key, values in tasks.items():
+    if values["completed"]:
+        print(f"{key}. {values['name']} - Completed")
+    else:
+        print(f"{key}. {values['name']} - Pending")
 
-complete_task = int(input("Which Task you want to mark done"))
+# Mark a task as completed
+complete_task = int(input("\nWhich task do you want to mark done? "))
 
-if complete_task in tasks :
-    tasks[complete_task]["completed"]  = True
-    print("Task is marked done")
+if complete_task in tasks:
+    tasks[complete_task]["completed"] = True
+    print("Task marked as done!")
+else:
+    print("Task doesn't exist.")
 
-else :
-    print("Task doesn't exist")
+# Delete a task
+task_to_delete = int(input("\nWhich task do you want to delete? "))
 
-task_to_delete = int(input("WHich task u want to delete"))
-
-if task_to_delete in tasks :
+if task_to_delete in tasks:
     tasks.pop(task_to_delete)
-    print("Task Deleted")
+    print("Task deleted!")
+else:
+    print("Task not found.")
 
-else :
-    print("Task not found")
+# Save updated tasks
+with open("tasks.json", "w") as file:
+    json.dump(tasks, file, indent=4)
 
-print(tasks)
+print("\nTasks saved successfully!")
